@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Price Predictor AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-car {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.1;
+            animation: float 20s infinite;
+        }
+
+        .floating-car:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .floating-car:nth-child(2) { left: 30%; animation-delay: 5s; }
+        .floating-car:nth-child(3) { left: 50%; animation-delay: 10s; }
+        .floating-car:nth-child(4) { left: 70%; animation-delay: 15s; }
+        .floating-car:nth-child(5) { left: 90%; animation-delay: 7s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(255,255,255,0.5); }
+            to { text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(255,255,255,0.8); }
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            position: relative;
+            animation: slideIn 0.6s ease-out backwards;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+        .form-group:nth-child(6) { animation-delay: 0.6s; }
+        .form-group:nth-child(7) { animation-delay: 0.7s; }
+        .form-group:nth-child(8) { animation-delay: 0.8s; }
+        .form-group:nth-child(9) { animation-delay: 0.9s; }
+        .form-group:nth-child(10) { animation-delay: 1s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group label svg {
+            width: 20px;
+            height: 20px;
+            color: #667eea;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #a0aec0;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-predict:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(245, 87, 108, 0.5);
+        }
+
+        .result-card {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            animation: scaleIn 0.5s ease-out;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-card h2 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .predicted-price {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-item h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .detail-item p {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            margin-left: 5px;
+            color: #667eea;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .predicted-price {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="floating-car">🚗</div>
+        <div class="floating-car">🚙</div>
+        <div class="floating-car">🚕</div>
+        <div class="floating-car">🚓</div>
+        <div class="floating-car">🏎️</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚗 AI Car Price Predictor</h1>
+            <p>Get instant, accurate car valuations powered by machine learning</p>
+        </div>
+
+        <div class="main-card">
+            <form id="carForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Manufacturing Year
+                        </label>
+                        <input type="number" id="year" name="year" placeholder="e.g., 2020" min="1990" max="2025" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                            Current Showroom Price (₹ Lakhs)
+                        </label>
+                        <input type="number" id="presentPrice" name="presentPrice" placeholder="e.g., 8.5" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            Kilometers Driven
+                        </label>
+                        <input type="number" id="kmsDriven" name="kmsDriven" placeholder="e.g., 45000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                            Engine Size (CC)
+                        </label>
+                        <input type="number" id="engineSize" name="engineSize" placeholder="e.g., 1500" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path>
+                            </svg>
+                            Mileage (km/l)
+                        </label>
+                        <input type="number" id="mileage" name="mileage" placeholder="e.g., 18.5" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            Horsepower (HP)
+                        </label>
+                        <input type="number" id="horsepower" name="horsepower" placeholder="e.g., 120" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                            Number of Cylinders
+                        </label>
+                        <select id="cylinders" name="cylinders" required>
+                            <option value="">Select Cylinders</option>
+                            <option value="2">2 Cylinders</option>
+                            <option value="3">3 Cylinders</option>
+                            <option value="4">4 Cylinders</option>
+                            <option value="6">6 Cylinders</option>
+                            <option value="8">8 Cylinders</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            Fuel Type
+                        </label>
+                        <select id="fuelType" name="fuelType" required>
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="CNG">CNG</option>
+                            <option value="Electric">Electric</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Seller Type
+                        </label>
+                        <select id="sellerType" name="sellerType" required>
+                            <option value="Dealer">Dealer</option>
+                            <option value="Individual">Individual</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="16"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                            Transmission
+                        </label>
+                        <select id="transmission" name="transmission" required>
+                            <option value="Manual">Manual</option>
+                            <option value="Automatic">Automatic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <line x1="20" y1="8" x2="20" y2="14"></line>
+                                <line x1="23" y1="11" x2="17" y2="11"></line>
+                            </svg>
+                            Number of Previous Owners
+                        </label>
+                        <select id="owner" name="owner" required>
+                            <option value="0">0 (Brand New)</option>
+                            <option value="1">1 Owner</option>
+                            <option value="2">2 Owners</option>
+                            <option value="3">3+ Owners</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn btn-predict">
+                        <span id="btnText">🎯 Predict Price</span>
+                    </button>
+                    <button type="button" class="btn btn-reset" onclick="resetForm()">
+                        🔄 Reset Form
+                    </button>
+                </div>
+            </form>
+
+            <div id="resultCard" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('carForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btnText = document.getElementById('btnText');
+            btnText.innerHTML = '<span class="loading"></span> Calculating...';
+            
+            // Get form data
+            const formData = {
+                year: parseInt(document.getElementById('year').value),
+                presentPrice: parseFloat(document.getElementById('presentPrice').value),
+                kmsDriven: parseInt(document.getElementById('kmsDriven').value),
+                engineSize: parseInt(document.getElementById('engineSize').value),
+                mileage: parseFloat(document.getElementById('mileage').value),
+                horsepower: parseInt(document.getElementById('horsepower').value),
+                cylinders: parseInt(document.getElementById('cylinders').value),
+                fuelType: document.getElementById('fuelType').value,
+                sellerType: document.getElementById('sellerType').value,
+                transmission: document.getElementById('transmission').value,
+                owner: parseInt(document.getElementById('owner').value)
+            };
+            
+            // Simulate prediction (replace with actual API call)
+            setTimeout(() => {
+                const prediction = calculatePrice(formData);
+                displayResult(prediction, formData);
+                btnText.innerHTML = '🎯 Predict Price';
+            }, 2000);
+        });
+
+        function calculatePrice(data) {
+            // Enhanced price calculation algorithm
+            let price = data.presentPrice;
+            
+            // Age depreciation
+            const currentYear = 2025;
+            const age = currentYear - data.year;
+            price *= Math.pow(0.88, age);
+            
+            // Kilometers depreciation
+            price -= (data.kmsDriven / 10000) * 0.15;
+            
+            // Engine size factor
+            if (data.engineSize > 2000) price *= 1.1;
+            else if (data.engineSize < 1200) price *= 0.95;
+            
+            // Mileage bonus
+            if (data.mileage > 20) price *= 1.05;
+            else if (data.mileage < 12) price *= 0.95;
+            
+            // Horsepower factor
+            if (data.horsepower > 150) price *= 1.08;
+            else if (data.horsepower < 80) price *= 0.92;
+            
+            // Cylinders impact
+            if (data.cylinders >= 6) price *= 1.12;
+            
+            // Fuel type adjustment
+            if (data.fuelType === 'Diesel') price *= 1.05;
+            else if (data.fuelType === 'Electric') price *= 1.15;
+            else if (data.fuelType === 'CNG') price *= 0.95;
+            
+            // Transmission bonus
+            if (data.transmission === 'Automatic') price *= 1.08;
+            
+            // Seller type
+            if (data.sellerType === 'Individual') price *= 0.95;
+            
+            // Owner penalty
+            price *= Math.pow(0.92, data.owner);
+            
+            return Math.max(price, 0.5);
+        }
+
+        function displayResult(predictedPrice, formData) {
+            const currentYear = 2025;
+            const age = currentYear - formData.year;
+            const depreciation = ((formData.presentPrice - predictedPrice) / formData.presentPrice * 100).toFixed(1);
+            
+            const resultHTML = `
+                <div class="result-card">
+                    <h2>💰 Estimated Car Value</h2>
+                    <div class="predicted-price">₹ ${predictedPrice.toFixed(2)} Lakhs</div>
+                    <p style="font-size: 1.1em; opacity: 0.9;">Based on advanced AI analysis of ${Object.keys(formData).length} parameters</p>
+                    
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <h3>Depreciation</h3>
+                            <p>${depreciation}%</p>
+                        </div>
+                        <div class="detail-item">
+                            <h3>Vehicle Age</h3>
+                            <p>${age} Years</p>
+                        </div>
+                        <div class="detail-item">
+                            <h3>Avg. km/Year</h3>
+                            <p>${Math.round(formData.kmsDriven / age)} km</p>
+                        </div>
+                        <div class="detail-item">
+                            <h3>Efficiency Score</h3>
+                            <p>${formData.mileage > 18 ? 'Excellent' : formData.mileage > 14 ? 'Good' : 'Average'}</p>
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 20px; font-size: 0.9em; opacity: 0.8;">
+                        💡 This is an AI-estimated price. Actual market value may vary based on condition, location, and market demand.
+                    </p>
+                </div>
+            `;
+            
+            const resultCard = document.getElementById('resultCard');
+            resultCard.innerHTML = resultHTML;
+            resultCard.style.display = 'block';
+            
+            // Smooth scroll to result
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetForm() {
+            document.getElementById('carForm').reset();
+            document.getElementById('resultCard').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
